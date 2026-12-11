@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="4LMfP6OHfN951Iewx2mp">
-    <mxGraphModel dx="5330" dy="2510" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="4481" dy="1947" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -2340,6 +2340,9 @@
           <mxGeometry height="30" width="100" x="460" as="geometry">
             <mxRectangle height="30" width="100" as="alternateBounds" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="eRXZ4G8ztuYK6x9iBA_t-552" parent="1" style="shape=ext;double=1;rounded=1;whiteSpace=wrap;html=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=default;fontStyle=1;fillColor=default;" value="CHECK (ApplicationId IS NULL OR CompanyId IS NOT NULL)" vertex="1">
+          <mxGeometry height="80" width="360" y="-30" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
