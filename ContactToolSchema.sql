@@ -12,16 +12,44 @@ CREATE TABLE Interactions
 	Id				int IDENTITY(1,1)	NOT NULL
 		CONSTRAINT PK_Interactions PRIMARY KEY,
 
-	OccuredAt		datetime2(0)		NOT NULL,
-	InteractionType varchar(11)			NOT NULL,
-	Direction		varchar(8)			NOT NULL,
-	[Subject]		nvarchar(200)		NOT NULL,
-	Notes			nvarchar(MAX)	    NULL,
+	OccurredAt		datetime2(0)		NOT NULL
+		CONSTRAINT DF_Interactions_OccurredAt DEFAULT SYSDATETIME(),
+
+	InteractionType varchar(11)			NOT NULL
+		CONSTRAINT CK_Interactions_InteractionType
+		CHECK	(InteractionType IN 
+					   ('Application', 
+						'Email', 
+						'Call', 
+						'Meeting', 
+						'Interview', 
+						'Form')
+				),
+
+	Direction		varchar(8)			NOT NULL
+		CONSTRAINT CK_Interactions_Direction
+		CHECK (Direction IN ('Incoming', 'Outgoing')),
+
+	[Subject]		nvarchar(200)		NOT NULL
+		CONSTRAINT CK_Interactions_Subject CHECK (LEN([Subject]) > 0),
+
+	Notes			nvarchar(MAX)	    NULL
+		CONSTRAINT CK_Interactions_Notes CHECK (LEN([Notes]) > 0),
+
 	FollowUpDate    date				NULL,
-	IsFollowUpDone	bit					NOT NULL,
+	IsFollowUpDone	bit					NOT NULL
+		CONSTRAINT DF_Interactions_IsFollowUpDone DEFAULT 0,
+
 	ApplicationId	int					NULL,
 	ContactId		int					NULL,
 	CompanyId		int					NULL
+
+	-- Constraint for FollowUpDate & OccurredAt 
+		CONSTRAINT CK_Interactions_FollowUpDate CHECK (FollowUpDate >= CAST(OccurredAt AS date)),
+
+	-- Constraint for ContactId & CompanyId
+		CONSTRAINT CK_Interactions_ContactCompany CHECK (ContactId IS NOT NULL OR CompanyId IS NOT NULL),
+		
 
 );
 
@@ -30,16 +58,39 @@ CREATE TABLE Applications
 	Id				int IDENTITY(1,1)	NOT NULL
 		CONSTRAINT	PK_Applications PRIMARY KEY,
 
-	CurriculumVitae	nvarchar(260)		NULL,
-	CoverLetter		nvarchar(260)		NULL,
-	[Status]		varchar(9)			NOT NULL,
-	ApplicationType varchar(10)			NOT NULL, -- Ändrade från Type till ApplicationType
-	Title			nvarchar(200)		NULL,
-	AdUrl			nvarchar(2048)		NULL,
+	CurriculumVitae	nvarchar(260)		NULL
+		CONSTRAINT CK_Applications_CurriculumVitae CHECK (LEN([CurriculumVitae]) > 0),
+
+	CoverLetter		nvarchar(260)		NULL
+		CONSTRAINT CK_Applications_CoverLetter CHECK (LEN([CoverLetter]) > 0),
+
+	[Status]		varchar(9)			NOT NULL
+		CONSTRAINT CK_Applications_Status 
+		CHECK  (Status IN 
+						('Applied',
+						'Interview', 
+						'Offered', 
+						'Accepted', 
+						'Rejected', 
+						'Withdrawn')
+				),
+
+	ApplicationType varchar(10)			NOT NULL
+		CONSTRAINT CK_Applications_ApplicationType CHECK (ApplicationType IN ('Internship', 'Job')),
+
+	Title			nvarchar(200)		NULL
+		CONSTRAINT CK_Applications_Title CHECK (LEN([Title]) > 0),
+
+	AdUrl			nvarchar(2048)		NULL
+		CONSTRAINT CK_Applications_AdUrl CHECK (AdUrl LIKE 'https://_%' OR AdUrl LIKE 'http://_%'),
+
 	Deadline		datetime2(0)		NULL,
 	StartDate		date				NULL,
 	EndDate			date				NULL,
 	CompanyId		int					NOT NULL
+
+	-- Constraint for StartDate & EndDate
+		CONSTRAINT CK_Applications_EndDate CHECK (EndDate >= StartDate),
 
 );
 
@@ -48,11 +99,26 @@ CREATE TABLE Contacts
 	Id				int IDENTITY(1,1)	NOT NULL
 		CONSTRAINT	PK_Contacts PRIMARY KEY,
 
-	FirstName		nvarchar(50)		NOT NULL,
-	LastName		nvarchar(100)		NULL,
-	PrivateEmail	nvarchar(254)		NULL,
-	PrivatePhone	varchar(16)			NULL,
-	LinkedInUrl		nvarchar(2048)		NULL,
+	FirstName		nvarchar(50)		NOT NULL
+		CONSTRAINT CK_Contacts_FirstName CHECK (LEN([FirstName]) > 0),
+		
+	LastName		nvarchar(100)		NULL
+		CONSTRAINT CK_Contacts_LastName CHECK (LEN([LastName]) > 0),
+
+	PrivateEmail	nvarchar(254)		NULL
+		CONSTRAINT CK_Contacts_PrivateEmail 
+		CHECK (PrivateEmail LIKE '_%@_%._%' 
+			   AND PrivateEmail NOT LIKE '%@%@%' 
+			   AND PrivateEmail NOT LIKE '% %'),
+
+	PrivatePhone	varchar(16)			NULL
+		CONSTRAINT CK_Contacts_PrivatePhone 
+		CHECK (PrivatePhone LIKE '+[1-9]%' 
+			   AND PrivatePhone NOT LIKE '+%[^0-9]%'),
+
+	LinkedInUrl		nvarchar(2048)		NULL
+		CONSTRAINT CK_Contacts_LinkedInUrl CHECK (LinkedInUrl LIKE 'https://_%' OR LinkedInUrl LIKE 'http://_%'),
+
 	DeletedAt		datetime2(0)		NULL
 
 );
@@ -62,7 +128,8 @@ CREATE TABLE Categories
 	Id				int IDENTITY(1,1)	NOT NULL
 		CONSTRAINT	PK_Categories PRIMARY KEY,
 
-	CategoryName	nvarchar(50)		NOT NULL  -- Ändrade från Name till CategoryName
+	CategoryName	nvarchar(50)		NOT NULL
+		CONSTRAINT CK_Categories_CategoryName CHECK (LEN([CategoryName]) > 0),
 
 );
 
@@ -139,7 +206,7 @@ CREATE TABLE Addresses
 		CONSTRAINT PK_Addresses PRIMARY KEY,
 
 	StreetName			nvarchar(50)			NOT NULL,
-	AdressLine2			nvarchar(100)			NULL,
+	AddressLine2		nvarchar(100)			NULL,
 	City				nvarchar(50)			NOT NULL,
 	[State]				nvarchar(50)			NULL,
 	PostalCode			varchar(15)				NOT NULL,
@@ -275,6 +342,7 @@ ALTER TABLE UserAddresses
     CONSTRAINT FK_UserAddresses_Addresses
         FOREIGN KEY (AddressId)
         REFERENCES Addresses(Id);
+
 
 
 
