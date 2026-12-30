@@ -3,7 +3,7 @@ CREATE DATABASE ContactTool;
 GO
 
 USE ContactTool;
-
+GO
 
 
 -- TABLES --
@@ -42,13 +42,13 @@ CREATE TABLE Interactions
 
 	ApplicationId	int					NULL,
 	ContactId		int					NULL,
-	CompanyId		int					NULL
+	CompanyId		int					NULL,
 
 	-- Constraint for FollowUpDate & OccurredAt 
 		CONSTRAINT CK_Interactions_FollowUpDate CHECK (FollowUpDate >= CAST(OccurredAt AS date)),
 
 	-- Constraint for ContactId & CompanyId
-		CONSTRAINT CK_Interactions_ContactCompany CHECK (ContactId IS NOT NULL OR CompanyId IS NOT NULL),
+		CONSTRAINT CK_Interactions_ContactCompany CHECK (ContactId IS NOT NULL OR CompanyId IS NOT NULL)
 		
 
 );
@@ -87,10 +87,10 @@ CREATE TABLE Applications
 	Deadline		datetime2(0)		NULL,
 	StartDate		date				NULL,
 	EndDate			date				NULL,
-	CompanyId		int					NOT NULL
+	CompanyId		int					NOT NULL,
 
 	-- Constraint for StartDate & EndDate
-		CONSTRAINT CK_Applications_EndDate CHECK (EndDate >= StartDate),
+		CONSTRAINT CK_Applications_EndDate CHECK (EndDate >= StartDate)
 
 );
 
@@ -129,7 +129,7 @@ CREATE TABLE Categories
 		CONSTRAINT	PK_Categories PRIMARY KEY,
 
 	CategoryName	nvarchar(50)		NOT NULL
-		CONSTRAINT CK_Categories_CategoryName CHECK (LEN([CategoryName]) > 0),
+		CONSTRAINT CK_Categories_CategoryName CHECK (LEN([CategoryName]) > 0)
 
 );
 
@@ -147,9 +147,19 @@ CREATE TABLE Companies
 	Id					int IDENTITY(1,1)	NOT NULL
 		CONSTRAINT PK_Companies PRIMARY KEY,
 
-	CompanyName			nvarchar(100)		NOT NULL,
-	OrganizationNumber	varchar(35)			NULL,
-	CompanyPhone		varchar(16)			NULL,
+	CompanyName			nvarchar(100)		NOT NULL
+				CONSTRAINT CK_Companies_CompanyName CHECK (LEN([CompanyName]) > 0),
+
+	OrganizationNumber	varchar(35)			NULL
+		CONSTRAINT CK_Companies_OrganizationNumber 
+		CHECK (LEN(OrganizationNumber) > 0 
+			   AND OrganizationNumber NOT LIKE '%[^A-Za-z0-9-]%'),
+
+	CompanyPhone		varchar(16)			NULL
+		CONSTRAINT CK_Companies_CompanyPhone
+		CHECK (CompanyPhone LIKE '+[1-9]%' 
+			   AND CompanyPhone NOT LIKE '+%[^0-9]%'),
+
 	DeletedAt			datetime2(0)		NULL,
 	IndustryId			int					NOT NULL
 
@@ -160,8 +170,11 @@ CREATE TABLE Industries
 	Id					int IDENTITY(1,1)		NOT NULL
 		CONSTRAINT PK_Industries PRIMARY KEY,
 
-	IndustryName		nvarchar(50)			NOT NULL,
+	IndustryName		nvarchar(50)			NOT NULL
+		CONSTRAINT CK_Industries_IndustryName CHECK (LEN([IndustryName]) > 0),
+
 	[Description]		nvarchar(2000)			NULL
+				CONSTRAINT CK_Industries_Description CHECK (LEN([Description]) > 0)
 	
 );
 
@@ -172,9 +185,20 @@ CREATE TABLE CompanyContacts
 	-- Composite Key (ContactId, CompanyId)
 		CONSTRAINT PK_CompanyContacts PRIMARY KEY (ContactId, CompanyId),
 
-	JobTitle			nvarchar(100)			NULL,
-	WorkEmail			nvarchar(254)			NULL,
-	WorkPhone			varchar(16)				NULL,
+	JobTitle			nvarchar(100)			NULL
+		CONSTRAINT CK_CompanyContacts_JobTitle CHECK (LEN([JobTitle]) > 0),
+
+	WorkEmail			nvarchar(254)			NULL
+		CONSTRAINT CK_CompanyContacts_WorkEmail
+		CHECK (WorkEmail LIKE '_%@_%._%'
+			   AND WorkEmail NOT LIKE '%@%@%'
+			   AND WorkEmail NOT LIKE '% %'),
+
+	WorkPhone			varchar(16)				NULL
+		CONSTRAINT CK_CompanyContacts_WorkPhone
+		CHECK (WorkPhone LIKE '+[1-9]%'
+			   AND WorkPhone NOT LIKE '+%[^0-9]%'),
+
 	DeletedAt			datetime2(0)			NULL,
 	WorkAddressId		int						NULL
 
@@ -184,8 +208,12 @@ CREATE TABLE Skills
 (
 	Id					int IDENTITY (1,1)		NOT NULL
 		CONSTRAINT PK_Skills PRIMARY KEY,
-	SkillType			varchar(9)				NOT NULL,
+
+	SkillType			varchar(9)				NOT NULL
+		CONSTRAINT CK_Skills_SkillType CHECK (SkillType IN ('Technical', 'Working')),
+
 	SkillName			nvarchar(50)			NOT NULL
+		CONSTRAINT CK_Skills_Skillname CHECK (LEN([Skillname]) > 0)
 
 );
 
@@ -195,8 +223,19 @@ CREATE TABLE ContactSkills
 	ContactId			int						NOT NULL,
 	-- Composite Key (SkillId, ContactId)
 		CONSTRAINT PK_ContactSkills PRIMARY KEY (SkillID, ContactId),
-	Expertise			varchar(12)				NULL,
+
+	Expertise			varchar(12)				NULL
+		CONSTRAINT CK_ContactSkills_Expertise
+		CHECK (Expertise IN ('Beginner', 
+							 'Junior', 
+							 'Intermediate', 
+							 'Senior',
+							 'Expert')
+			   ),
+
 	[Description]		nvarchar(2000)			NULL
+		CONSTRAINT CK_ContactSkills_Description CHECK (LEN([Description]) > 0)
+
 
 );
 
@@ -205,13 +244,24 @@ CREATE TABLE Addresses
 	Id					int IDENTITY(1,1)		NOT NULL
 		CONSTRAINT PK_Addresses PRIMARY KEY,
 
-	StreetName			nvarchar(50)			NOT NULL,
-	AddressLine2		nvarchar(100)			NULL,
-	City				nvarchar(50)			NOT NULL,
-	[State]				nvarchar(50)			NULL,
-	PostalCode			varchar(15)				NOT NULL,
-	CountryCode			char(2)					NOT NULL
+	StreetName			nvarchar(50)			NOT NULL
+		CONSTRAINT CK_Addresses_StreetName CHECK (LEN([StreetName]) > 0),
 
+	AddressLine2		nvarchar(100)			NULL
+		CONSTRAINT CK_Addresses_AddressLine2 CHECK (LEN([AddressLine2]) > 0),
+
+	City				nvarchar(50)			NOT NULL
+		CONSTRAINT CK_Addresses_City CHECK (LEN([City]) > 0),
+
+	[State]				nvarchar(50)			NULL
+		CONSTRAINT CK_Addresses_State CHECK (LEN([State]) > 0),
+
+	PostalCode			varchar(15)				NOT NULL
+		CONSTRAINT CK_Addresses_PostalCode CHECK (LEN([PostalCode]) > 0),
+
+	CountryCode			char(2)					NOT NULL
+		CONSTRAINT CK_Addresses_CountryCode 
+		CHECK (CountryCode LIKE '[A-Z][A-Z]' COLLATE Latin1_General_BIN)
 );
 
 CREATE TABLE CompanyAddresses
@@ -220,8 +270,13 @@ CREATE TABLE CompanyAddresses
 	AddressId			int						NOT NULL,
 	-- Composite Key (CompanyId, AddressId)
 		CONSTRAINT PK_CompanyAddresses PRIMARY KEY (CompanyId, AddressId),
-	IsVisiting			bit						NOT NULL,
-	IsOfficial			bit						NOT NULL,
+
+	IsVisiting			bit						NOT NULL
+		CONSTRAINT DF_CompanyAddresses_IsVisiting DEFAULT 1,
+
+	IsOfficial			bit						NOT NULL
+		CONSTRAINT DF_CompanyAddresses_IsOfficial DEFAULT 0,
+
 	DeletedAt			datetime2(0)			NULL
 
 );
@@ -231,11 +286,25 @@ CREATE TABLE Users
 	Id					int IDENTITY(1,1)		NOT NULL
 		CONSTRAINT PK_Users PRIMARY KEY,
 
-	FirstName			nvarchar(50)			NOT NULL,
-	LastName			nvarchar(100)			NULL,
-	UserEmail			nvarchar(254)			NOT NULL,
-	PasswordHash		varchar(255)			NOT NULL,
+	FirstName			nvarchar(50)			NOT NULL
+		CONSTRAINT CK_Users_FirstName CHECK (LEN([FirstName]) > 0),
+
+	LastName			nvarchar(100)			NULL
+		CONSTRAINT CK_Users_LastName CHECK (LEN([LastName]) > 0),
+
+	UserEmail			nvarchar(254)			NOT NULL
+		CONSTRAINT CK_Users_UserEmail
+		CHECK (UserEmail LIKE '_%@_%._%' 
+			   AND UserEmail NOT LIKE '%@%@%' 
+			   AND UserEmail NOT LIKE '% %'),
+
+	PasswordHash		varchar(255)			NOT NULL
+		CONSTRAINT CK_Users_PasswordHash CHECK (LEN([PasswordHash]) > 0),
+
 	UserPhone			varchar(16)				NULL
+		CONSTRAINT CK_Users_UserPhone 
+		CHECK (UserPhone LIKE '+[1-9]%' 
+			   AND UserPhone NOT LIKE '+%[^0-9]%')
 
 );
 
@@ -245,8 +314,18 @@ CREATE TABLE UserSkills
 	UserId				int						NOT NULL,
 	-- Composite Key (SkillId, UserId)
 		CONSTRAINT PK_UserSkills PRIMARY KEY (SkillId, UserId),
-	Expertise			varchar(12)				NOT NULL,
+
+	Expertise			varchar(12)				NOT NULL
+		CONSTRAINT CK_UserSkills_Expertise 
+		CHECK (Expertise IN ('Beginner', 
+						  	 'Junior',
+							 'Intermediate', 
+							 'Senior', 
+							 'Expert')
+			   ),
+
 	Experience			nvarchar(2000)			NULL
+		CONSTRAINT CK_UserSkills_Experience CHECK (LEN([Experience]) > 0)
 
 );
 
@@ -256,7 +335,10 @@ CREATE TABLE UserAddresses
 	AddressId			int						NOT NULL,
 	-- Composite Key (UserId, AddressId)
 		CONSTRAINT PK_UserAddresses PRIMARY KEY (UserId, AddressId),
-	IsMain				bit						NOT NULL,
+
+	IsMain				bit						NOT NULL
+		CONSTRAINT DF_UserAddresses_IsMain DEFAULT 0,
+
 	DeletedAt			datetime2(0)			NULL
 
 );
