@@ -429,3 +429,23 @@ ALTER TABLE UserAddresses
 
 
 -- INDEXES --
+
+CREATE UNIQUE INDEX UX_Companies_OrganizationNumber
+ON Companies (OrganizationNumber)
+WHERE OrganizationNumber IS NOT NULL
+AND DeletedAt IS NULL;
+
+CREATE UNIQUE INDEX UX_Contacts_PrivateEmail
+ON Contacts (PrivateEmail)
+WHERE PrivateEmail IS NOT NULL
+AND DeletedAt IS NULL;
+
+CREATE UNIQUE INDEX UX_CompanyAddresses_Official
+ON CompanyAddresses (CompanyId)
+WHERE IsOfficial = 1
+AND DeletedAt IS NULL;
+
+CREATE UNIQUE INDEX UX_UserAddresses_Main
+ON UserAddresses (UserId)
+WHERE IsMain = 1
+AND DeletedAt IS NULL;
